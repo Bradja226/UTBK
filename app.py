@@ -37,18 +37,21 @@ PAKET = {
         "subtes": ["PK"],
         "pertemuan": 4,
         "harga": 20_000,
+        "grup": "https://chat.whatsapp.com/DBz2bqTBZS81RKBDM2Deao",
     },
     "PM saja": {
         "nama": "Penalaran Matematika (PM)",
         "subtes": ["PM"],
         "pertemuan": 4,
         "harga": 20_000,
+        "grup": "https://chat.whatsapp.com/HsExhEsK6f6EDhX0xYWJXY",
     },
     "PK + PM": {
         "nama": "Paket Lengkap PK + PM",
         "subtes": ["PK", "PM"],
         "pertemuan": 8,
         "harga": 30_000,
+        "grup": "https://chat.whatsapp.com/HKdntAbJoLGHiHZh2Eiyf3",
     },
 }
 
@@ -197,6 +200,12 @@ def halaman_pendaftaran():
             f"Paket **{r['paket']}** ({r['pertemuan']}x pertemuan) — dibayar **{rupiah(r['total_bayar'])}**. "
             "Admin akan memverifikasi pembayaranmu dan menghubungi lewat WhatsApp."
         )
+        grup = PAKET.get(r["paket"], {}).get("grup")
+        if grup:
+            with st.container(border=True):
+                st.markdown(f"**Langkah selanjutnya: gabung grup WhatsApp kelas {r['paket']}**")
+                st.caption("Info jadwal, link kelas, dan materi dibagikan di grup ini.")
+                st.link_button(f"👥 Gabung grup kelas {r['paket']}", grup, type="primary", width="stretch")
         admin_wa = secret("admin_wa")
         if admin_wa:
             pesan = (
@@ -418,7 +427,8 @@ def halaman_admin():
                 if r["status"] == "Terverifikasi":
                     pesan = (
                         f"Halo {r['nama']}! Pembayaran kelas UTBK paket {r['paket']} ({r['pertemuan']}x pertemuan) "
-                        f"sudah terverifikasi ✅. Info jadwal dan grup kelas akan segera dikirim ya."
+                        f"sudah terverifikasi ✅. Kalau belum masuk grup kelas, gabung di sini ya: "
+                        f"{PAKET.get(r['paket'], {}).get('grup', '')}"
                     )
                 elif r["status"] == "Ditolak":
                     pesan = f"Halo {r['nama']}, pembayaran pendaftaran kelas UTBK (ID {pid}) belum bisa kami verifikasi. {catatan}"
