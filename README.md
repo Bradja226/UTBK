@@ -9,10 +9,10 @@ Aplikasi Streamlit: halaman **Pendaftaran** (form + QRIS + upload bukti) dan **A
 | PM saja | Rp20.000 | 4x |
 | PK + PM | Rp30.000 | 8x |
 
-Ubah di dict `PAKET` dalam `app.py`. Nominal bayar = harga + kode unik 1–99 (supaya pembayaran ke QRIS yang sama mudah dicocokkan). Matikan dengan `PAKAI_KODE_UNIK = False`.
+Ubah di dict `PAKET` dalam `app.py`. Semua paket dibayar lewat QRIS yang sama (`qris.png`).
 
 ## Setup
-1. Taruh gambar QRIS kamu sebagai `qris.png` di folder yang sama dengan `app.py`.
+1. `qris.png` (QRIS GoPay Merchant) sudah disertakan — taruh di folder yang sama dengan `app.py`.
 2. Push `app.py`, `requirements.txt`, `qris.png` ke GitHub → deploy di Streamlit Community Cloud.
 3. Isi **Secrets** di Streamlit Cloud pakai contoh `secrets.toml.example`.
 

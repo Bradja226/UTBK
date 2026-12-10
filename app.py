@@ -12,7 +12,6 @@ Penyimpanan:
 
 import base64
 import io
-import random
 import re
 import uuid
 from datetime import datetime
@@ -31,10 +30,6 @@ BASE_DIR = Path(__file__).parent
 QRIS_PATH = BASE_DIR / "qris.png"          # taruh gambar QRIS yang sama di sini
 LOCAL_CSV = BASE_DIR / "data" / "pendaftar.csv"
 SHEET_NAME = "pendaftar"
-
-# Kode unik 1–99 ditambahkan ke nominal supaya pembayaran mudah dicocokkan
-# (QRIS-nya sama untuk semua paket). Ubah ke False kalau tidak mau.
-PAKAI_KODE_UNIK = True
 
 PAKET = {
     "PK saja": {
@@ -61,10 +56,10 @@ STATUS = ["Menunggu verifikasi", "Terverifikasi", "Ditolak"]
 
 COLUMNS = [
     "id", "waktu_daftar", "nama", "asal_sekolah", "jenjang", "no_wa", "email",
-    "paket", "subtes", "pertemuan", "harga", "kode_unik", "total_bayar",
+    "paket", "subtes", "pertemuan", "harga", "total_bayar",
     "nama_pengirim", "bukti", "status", "catatan",
 ]
-NUMERIC = ["pertemuan", "harga", "kode_unik", "total_bayar"]
+NUMERIC = ["pertemuan", "harga", "total_bayar"]
 
 
 # ─────────────────────────── Utilitas ───────────────────────────
@@ -211,14 +206,9 @@ def halaman_pendaftaran():
             st.link_button("💬 Konfirmasi ke admin via WhatsApp",
                            f"https://wa.me/{normalisasi_wa(admin_wa)}?text={quote(pesan)}")
         if st.button("Daftarkan orang lain"):
-            for k in ["terdaftar", "kode_unik"]:
-                st.session_state.pop(k, None)
+            st.session_state.pop("terdaftar", None)
             st.rerun()
         return
-
-    if "kode_unik" not in st.session_state:
-        st.session_state["kode_unik"] = random.randint(1, 99) if PAKAI_KODE_UNIK else 0
-    kode = st.session_state["kode_unik"]
 
     st.divider()
     kiri, kanan = st.columns([1.2, 1], gap="large")
@@ -242,17 +232,14 @@ def halaman_pendaftaran():
         )
 
     p = PAKET[paket]
-    total = p["harga"] + kode
+    total = p["harga"]
 
     with kanan:
         st.subheader("3. Pembayaran")
         with st.container(border=True):
             st.write(f"Paket: **{p['nama']}** ({p['pertemuan']}x pertemuan)")
-            if kode:
-                st.write(f"Harga {rupiah(p['harga'])} + kode unik {kode}")
-            st.markdown(f"## Bayar tepat {rupiah(total)}")
-            if kode:
-                st.caption("Kode unik membantu admin mencocokkan pembayaranmu. Mohon transfer sesuai nominal di atas.")
+            st.markdown(f"## Total bayar {rupiah(total)}")
+            st.caption("Scan QRIS di bawah, masukkan nominal sesuai total, lalu screenshot bukti pembayarannya.")
         if QRIS_PATH.exists():
             st.image(str(QRIS_PATH), caption="Scan QRIS dengan e-wallet / m-banking apa pun", width="stretch")
         else:
@@ -299,7 +286,6 @@ def halaman_pendaftaran():
             "subtes": ", ".join(p["subtes"]),
             "pertemuan": p["pertemuan"],
             "harga": p["harga"],
-            "kode_unik": kode,
             "total_bayar": total,
             "nama_pengirim": pengirim.strip(),
             "bukti": kompres_bukti(bukti),
@@ -417,7 +403,7 @@ def halaman_admin():
                 st.markdown(f"### {r['nama']}")
                 st.write(f"**Sekolah:** {r['asal_sekolah']} ({r['jenjang']})")
                 st.write(f"**Paket:** {r['paket']} — {r['pertemuan']}x pertemuan")
-                st.write(f"**Harus bayar:** {rupiah(r['total_bayar'])} (harga {rupiah(r['harga'])} + kode {r['kode_unik']})")
+                st.write(f"**Harus bayar:** {rupiah(r['total_bayar'])}")
                 st.write(f"**Nama pengirim:** {r['nama_pengirim']}")
                 st.write(f"**Waktu daftar:** {r['waktu_daftar']}")
                 st.write(f"**WhatsApp:** +{r['no_wa']}" + (f" · **Email:** {r['email']}" if r["email"] else ""))
